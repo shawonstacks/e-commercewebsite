@@ -1,0 +1,29 @@
+name: E-Commerce CI/CD Auto Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout Latest Code
+        uses: actions/checkout@v4
+
+      - name: Deploy with Docker Compose
+        run: docker compose up -d --build
+
+      - name: Health Check (Smoke Test)
+        run: |
+          echo "Waiting for containers to start..."
+          sleep 10
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:80)
+          echo "HTTP Status Code: $STATUS"
+          if [ "$STATUS" -ne 200 ]; then
+            echo "Health check failed! Expected 200, got $STATUS"
+            exit 1
+          fi
+          echo "Health check passed! E-commerce site is live."
