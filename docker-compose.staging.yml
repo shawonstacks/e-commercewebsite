@@ -4,29 +4,30 @@ services:
     container_name: e-commerce-db-staging
     restart: always
     ports:
-      - "127.0.0.1:2718:2717"
+      - "127.0.0.1:27018:27017"
     volumes:
       - mongo-data-staging:/data/db
 
-    backend-staging:
-      build: ./backend
-      container_name: e-commerce-backend-staging
-      restart: always
-      posrts:
-        - "127.0.0.1:5001:5000"
-      environment:
-        - PORT=5000
-        - MONGO_URL=mongobd://mongodb-staging:27017/e-commercedb-staging
-      depends_on:
-        - mongodb-staging
-      forntend-staging:
-        buils: ./frontend
-        container_name: e-commerce-fronend-staging
-        restart: always
-        ports:
-          - "8081:80"
-        depends_on:
-          - backend-staging
+  backend-staging:
+    build: ./backend
+    container_name: e-commerce-backend-staging
+    restart: always
+    ports:
+      - "127.0.0.1:5001:5000"
+    environment:
+      - PORT=5000
+      - MONGO_URI=mongodb://mongodb-staging:27017/e-commercedb-staging
+    depends_on:
+      - mongodb-staging
 
-        volumes:
-          mongo-data-staging:
+  frontend-staging:
+    build: ./frontend
+    container_name: e-commerce-frontend-staging
+    restart: always
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend-staging
+
+volumes:
+  mongo-data-staging:
