@@ -1,0 +1,29 @@
+name: E-Commerce Staging Auto Deploy
+
+on:
+  push:
+    branches:
+      - staging
+        
+    jobs:
+      deploy-staging:
+        runs-on: self-hosted
+
+        steps:
+          - name: Checkout Staging Code
+            uses: actions/checkout@v4
+
+           - name: Deploy Staging Stack
+             run: docker compose -f docker-compose.staging.yml -p e-commerce-staging up -d --build
+
+           - name: Staging Health Check
+             run: |
+               echo "Waiting for staging containers..."
+               sleep 100
+               STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8081)
+               echo "Staging HTTP Status: $STATUS"
+               if [ "$STATUS" -ne 200 ]; then
+               echo "Staging health check faild!"
+               exit 1
+               fi
+               echo "Staging is live on port 8081!"
