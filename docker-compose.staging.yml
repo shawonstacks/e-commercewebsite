@@ -1,6 +1,6 @@
 services:
   mongodb-staging:
-    image: mongo: latest
+    image: mongo:latest
     container_name: e-commerce-db-staging
     restart: always
     ports:
